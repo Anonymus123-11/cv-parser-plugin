@@ -15,7 +15,7 @@ Người gọi là **model** trong phiên DSH, thông qua tool calling. Không c
 
 | Mục | Giá trị |
 |---|---|
-| Bundle | `@local/careerpilot` ([package.json](../plugins/careerpilot/package.json)) |
+| Bundle | `@local/careerpilot` ([package.json](../package.json)) |
 | Entry | `index.js` — export `name`, `inject: ['tools']`, `apply(ctx)` |
 | Tool đăng ký | `parse_cv`, `save_profile`, `get_profile` — đúng ba, không hơn |
 | Phụ thuộc runtime | **không** (chỉ Node builtin: `node:zlib`, `node:fs`, `node:path`) |
@@ -141,5 +141,5 @@ OCR ảnh scan · đọc `.doc` cũ · đọc `.pdf` có mật khẩu · UI · R
 1. Cài bundle vào profile DSH, mở **phiên mới**, thả một tệp CV PDF (TopCV xuất) → agent gọi `parse_cv`
    và nhận Master CV đúng 8 khoá, điền được `name`, `contact`, `summary`, `skills`, `experience`.
 2. `save_profile` ghi được `data/profiles/<id>.json`; `get_profile` đọc lại đúng dữ liệu đó.
-3. `node plugins/careerpilot/tests/cv-part1.test.mjs` → 18/18 đạt.
+3. `node tests/cv-part1.test.mjs` → 18/18 đạt.
 4. PDF scan ảnh bị từ chối kèm lý do rõ ràng (không trả Master CV rỗng).

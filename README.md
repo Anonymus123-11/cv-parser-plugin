@@ -1,16 +1,15 @@
-# CareerPilot — plugin DSH cho Phần 1 (đọc CV)
+# CareerPilot — plugin DSH đọc CV (Phần 1 Job Hunter)
 
-Repo này chứa **plugin DeepSeek Harness** làm **Phần 1** của quy trình Job Hunter: đưa CV vào, nhận
-**Master CV JSON** (dữ liệu sạch, thống nhất) và lưu lại để các phần sau đọc.
+Repo này **chính là** bundle DeepSeek Harness: `package.json` ở gốc khai `dsh.bundle.patch`, nên
+**Plugins → Add plugin** cài được trực tiếp từ URL GitHub của repo.
 
 ```text
 CV (.pdf / .docx / .md / .txt)  →  parse_cv  →  Master CV JSON  →  save_profile  →  data/profiles/<id>.json
 ```
 
-Repo **chỉ có Phần 1**. Không tìm việc, không chấm điểm, không viết thư, không nộp hồ sơ, không có
-server, không có UI, không phụ thuộc gói ngoài nào.
-
-Hợp đồng nguồn: [docs/CONTRACT.md](docs/CONTRACT.md).
+Plugin làm **Phần 1** của quy trình job hunting: biến CV thành dữ liệu sạch, thống nhất và lưu lại để
+các bước sau đọc. Không tìm việc, không chấm điểm, không viết thư, không nộp hồ sơ; không server, không
+UI, không phụ thuộc gói ngoài nào.
 
 ## Ba tool
 
@@ -63,44 +62,48 @@ nguyên được về đúng chỗ nó nằm.
 
 ## Cài vào DSH
 
-1. Clone repo này.
-2. DSH → **Plugins → Add plugin** → trỏ tới thư mục `plugins/careerpilot` (không phải thư mục gốc).
-3. Bật plugin trong profile, rồi **mở phiên mới** — ba tool mới xuất hiện.
-4. Kiểm tra nhanh: `node --check plugins/careerpilot/index.js`.
+1. **Plugins → Add plugin** → dán URL repo GitHub này, hoặc trỏ tới thư mục đã clone.
+2. Bật bundle `@local/careerpilot` trong profile, rồi **mở phiên mới** — ba tool mới xuất hiện.
+3. Kiểm tra nhanh: `node --check index.js`.
 
-Bundle khai trong [plugins/careerpilot/package.json](plugins/careerpilot/package.json)
-(`dsh.bundle.patch` → [cordis.patch.yml](plugins/careerpilot/cordis.patch.yml)), entry
-[plugins/careerpilot/index.js](plugins/careerpilot/index.js) export `name`, `inject: ['tools']`,
-`apply(ctx)`. Không cần mạng, không cần API key, không cần service nào khác.
+Bundle khai trong [package.json](package.json) (`dsh.bundle.patch` → [cordis.patch.yml](cordis.patch.yml)),
+entry [index.js](index.js) export `name`, `inject: ['tools']`, `apply(ctx)`. Tiêu đề/mô tả hiển thị lấy từ
+[locale/vi.json](locale/vi.json) và [locale/en.json](locale/en.json); icon ở [icon.svg](icon.svg).
+Không cần mạng lúc chạy, không cần API key, không cần service nào khác.
+
+Chỉ ghi trong `data/profiles/` của workspace hiện tại (đã có trong `.gitignore`). Mọi đường dẫn đi qua
+`assertInside`, mọi `id` đi qua bộ lọc ký tự — `id: "../../etc/passwd"` không thể thoát ra ngoài.
+Chi tiết quyền: [docs/permissions.md](docs/permissions.md).
 
 ## Test
 
 ```bash
-node plugins/careerpilot/tests/cv-part1.test.mjs
+node tests/cv-part1.test.mjs
 ```
 
-[cv-part1.test.mjs](plugins/careerpilot/tests/cv-part1.test.mjs) — **18/18 đạt**: fixture PDF và DOCX
-sinh tại chỗ (không kèm CV thật của ai), schema 8 khoá, `parse_cv` trên PDF/DOCX/MD/`cvText`, bất biến
-giữ nguyên văn, roundtrip `save_profile`/`get_profile`, chống path traversal, các ca từ chối.
+[tests/cv-part1.test.mjs](tests/cv-part1.test.mjs) — **18/18 đạt**: fixture PDF và DOCX sinh tại chỗ
+(không kèm CV thật của ai), schema 8 khoá, `parse_cv` trên PDF/DOCX/MD/`cvText`, bất biến giữ nguyên
+văn, roundtrip `save_profile`/`get_profile`, chống path traversal, các ca từ chối.
 
-Bằng chứng chạy thật trên một CV PDF 3 trang (TopCV): [plugins/careerpilot/docs/evidence.md](plugins/careerpilot/docs/evidence.md).
+Bằng chứng chạy thật trên một CV PDF 3 trang (TopCV): [docs/evidence.md](docs/evidence.md).
 
 ## Cấu trúc repo
 
 | Đường dẫn | Nội dung |
 |---|---|
-| [README.md](README.md) | Tài liệu này |
+| [package.json](package.json) | Manifest bundle: `dsh.bundle.patch`, exports, `files` |
+| [cordis.patch.yml](cordis.patch.yml) | Chèn dòng plugin `careerpilot` |
+| [index.js](index.js) | Entry: `name`, `inject: ['tools']`, `apply(ctx)` |
+| [src/](src/) | Chín tệp mã (bảng dưới) |
+| [tests/](tests/) | `cv-part1.test.mjs` |
+| [locale/](locale/) | Tiêu đề + mô tả hiển thị trong Plugin Manager (en, vi) |
+| [icon.svg](icon.svg) | Icon 36×36 |
 | [docs/CONTRACT.md](docs/CONTRACT.md) | Hợp đồng Phần 1: tool, schema, nơi lưu, xử lý lỗi |
-| [package.json](package.json) | Script `test`, `test:plugin`, `check:plugin` — không có dependency |
+| [docs/evidence.md](docs/evidence.md) | Bằng chứng chạy thật |
+| [docs/permissions.md](docs/permissions.md) | Đọc/ghi gì, không làm gì |
 | [.gitignore](.gitignore) | Chặn `data/profiles/` (CV cá nhân), `data/tmp/`, `.env` |
-| [plugins/careerpilot/](plugins/careerpilot/) | Bundle DSH — xem [README riêng](plugins/careerpilot/README.md) |
-| [plugins/careerpilot/src/](plugins/careerpilot/src/) | `tools-cv.js`, `master-cv.js`, `cv-parse.js`, `pdf-structure.js`, `pdf-text.js`, `docx-text.js`, `profile-store.js`, `text.js`, `files.js` |
-| [plugins/careerpilot/tests/](plugins/careerpilot/tests/) | `cv-part1.test.mjs` |
-| [plugins/careerpilot/acceptance.json](plugins/careerpilot/acceptance.json) | Tiêu chí chấp nhận |
 
-Chín tệp trong `src/` là **toàn bộ** mã của plugin:
-
-| Tệp | Vai trò |
+| Tệp trong `src/` | Vai trò |
 |---|---|
 | `tools-cv.js` | Ba tool + schema Master CV + bộ đọc nguồn (chọn định dạng, giới hạn 8 MiB) |
 | `master-cv.js` | Văn bản CV → Master CV JSON, gom `warnings` cho mục không ánh xạ |
@@ -114,9 +117,9 @@ Chín tệp trong `src/` là **toàn bộ** mã của plugin:
 
 ## Chưa làm
 
-- OCR cho CV dạng ảnh scan.
+- OCR cho CV dạng ảnh scan; đọc `.doc` cũ; PDF có mật khẩu.
 - Các phần 2–7 của Job Hunter (khớp việc, chấm điểm, điều chỉnh CV, viết thư, nộp hồ sơ).
 
 ## Giấy phép
 
-Root [package.json](package.json) khai `MIT`; repo chưa có tệp `LICENSE`.
+[package.json](package.json) khai `MIT`; repo chưa có tệp `LICENSE`.

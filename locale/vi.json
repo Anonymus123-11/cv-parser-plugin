@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "CareerPilot — đọc CV",
+    "description": "Biến CV của ứng viên thành dữ liệu có cấu trúc. Agent có ba tool: parse_cv đọc một tệp .pdf, .docx, .md hoặc .txt (tối đa 8 MB) hay văn bản dán trực tiếp và trả Master CV JSON đúng tám khoá — name, contact, summary, skills, experience, education, projects — mỗi dòng mô tả giữ nguyên văn kèm số dòng gốc; save_profile lưu kết quả vào data/profiles/ trong workspace; get_profile đọc lại profile đã lưu. Mục CV không có chỗ trong schema và phần không đọc được đều nằm trong warnings chứ không bị bỏ im lặng. Mọi thứ chạy tại máy bằng Node built-in: không gọi mạng, không gọi model, không chạy tiến trình con. Giới hạn: không OCR nên PDF scan ảnh bị từ chối kèm lý do rõ ràng; không đọc .doc; chỉ là phần 1 của quy trình — chưa khớp việc, chấm điểm, sửa CV hay viết thư ứng tuyển. Tắt plugin thì ba tool biến mất, các tệp profile đã ghi vẫn còn."
+  }
+}

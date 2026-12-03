@@ -1,16 +1,34 @@
 {
-  "name": "careerpilot",
-  "version": "0.2.0",
+  "name": "@local/careerpilot",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "CareerPilot — DSH plugin làm Phần 1 của Job Hunter: đọc CV (.pdf/.docx/.md/.txt) thành Master CV JSON, lưu và đọc lại profile.",
+  "description": "Reads a CV (.pdf/.docx/.md/.txt) into a Master CV JSON, then saves and reloads the profile. Part 1 of a job-hunting workflow.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "tests",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/cv-part1.test.mjs"
+  },
   "engines": {
     "node": ">=22"
   },
-  "scripts": {
-    "test": "node plugins/careerpilot/tests/cv-part1.test.mjs",
-    "test:plugin": "node plugins/careerpilot/tests/cv-part1.test.mjs",
-    "check:plugin": "node --check plugins/careerpilot/index.js"
-  },
-  "license": "MIT"
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
 }

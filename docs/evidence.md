@@ -14,7 +14,7 @@ Repo chỉ còn **một** bộ test, ứng với đúng mã của Phần 1:
 Chạy lại:
 
 ```powershell
-node plugins/careerpilot/tests/cv-part1.test.mjs
+node tests/cv-part1.test.mjs
 ```
 
 Fixture trong `cv-part1.test.mjs` được **sinh tại chỗ**: PDF dựng tay bằng cú pháp tối giản

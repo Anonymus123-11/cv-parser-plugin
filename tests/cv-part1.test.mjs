@@ -475,7 +475,7 @@ test('ổ đĩa: data/profiles nằm trong workspace và được bỏ qua bởi
     const names = await readdir(profilesDir())
     assert.ok(names.includes('index.json'))
 
-    const ignore = await readFile(join(here, '..', '..', '..', '.gitignore'), 'utf8').catch(() => '')
+    const ignore = await readFile(join(here, '..', '.gitignore'), 'utf8').catch(() => '')
     assert.match(ignore, /data\/profiles/)
   })
 })
