@@ -1,47 +1,35 @@
-# Dependencies
+# Phụ thuộc (plugin Phần 1 không cần gói nào, giữ cho an toàn)
 node_modules/
 .pnpm-store/
-.npm-cache/
-.corepack/
-.pnpm-home/
 
-# Tool cache / OS sandbox leftovers (never source)
-.appdata/
-.locallow/
+# Dữ liệu chạy thử / tệp tạm
 data/tmp/
 
-# Build output
-dist/
-build/
-*.tsbuildinfo
-
-# Runtime data — personal documents never enter git
-data/runtime/
+# Dữ liệu cá nhân — CV và profile KHÔNG bao giờ vào git
 data/profiles/
+data/runtime/
 careerpilot-out/
 *.db
 *.db-journal
 
-# Env & secrets
+# Đầu ra build
+dist/
+build/
+
+# Biến môi trường & bí mật
 .env
 .env.local
 .env.*.local
-!.env.example
 
-# Generated documents
-examples/output/*.pdf
-examples/output/*.docx
-
-# Editor / OS
+# Trình soạn thảo / hệ điều hành
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Logs
+# Log
 *.log
-npm-debug.log*
-pnpm-debug.log*
 
 # Ghi chú/hướng dẫn chỉ để đọc ở máy — không phải sản phẩm của repo
 docs/GITHUB.md
+docs/JOB-HUNTER-TOOLS.md

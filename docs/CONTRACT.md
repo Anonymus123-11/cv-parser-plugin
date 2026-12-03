@@ -1,8 +1,8 @@
 # Contract — `@local/careerpilot` (Phần 1)
 
 Hợp đồng này mô tả **đúng những gì plugin làm ở Phần 1**: đọc CV → Master CV JSON → lưu lại.
-Phần 2–7 của Job Hunter (khớp việc, chấm điểm, điều chỉnh CV, viết thư, …) **ngoài phạm vi** bản này,
-xem [JOB-HUNTER-TOOLS.md](JOB-HUNTER-TOOLS.md).
+Phần 2–7 của Job Hunter (khớp việc, chấm điểm, điều chỉnh CV, viết thư, …) **ngoài phạm vi** bản này và
+chưa có mã trong repo.
 
 ## 1. Vấn đề và người gọi
 

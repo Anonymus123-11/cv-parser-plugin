@@ -4,21 +4,13 @@
   "private": true,
   "type": "module",
   "description": "CareerPilot — DSH plugin làm Phần 1 của Job Hunter: đọc CV (.pdf/.docx/.md/.txt) thành Master CV JSON, lưu và đọc lại profile.",
-  "packageManager": "pnpm@12.23.0",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test plugins/careerpilot/tests/*.test.mjs",
+    "test": "node plugins/careerpilot/tests/cv-part1.test.mjs",
     "test:plugin": "node plugins/careerpilot/tests/cv-part1.test.mjs",
-    "check:plugin": "node --check plugins/careerpilot/index.js",
-    "dev": "concurrently -n api,web -c cyan,magenta \"pnpm --filter @careerpilot/api dev\" \"pnpm --filter @careerpilot/web dev\"",
-    "dev:api": "pnpm --filter @careerpilot/api dev",
-    "dev:web": "pnpm --filter @careerpilot/web dev",
-    "build": "pnpm --filter @careerpilot/web build"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.2"
+    "check:plugin": "node --check plugins/careerpilot/index.js"
   },
   "license": "MIT"
 }

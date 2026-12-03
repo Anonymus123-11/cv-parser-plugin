@@ -7,8 +7,8 @@ Repo này chứa **plugin DeepSeek Harness** làm **Phần 1** của quy trình 
 CV (.pdf / .docx / .md / .txt)  →  parse_cv  →  Master CV JSON  →  save_profile  →  data/profiles/<id>.json
 ```
 
-Không tìm việc, không chấm điểm, không viết thư, không nộp hồ sơ. Danh sách đầy đủ 7 phần của Job
-Hunter ở [docs/JOB-HUNTER-TOOLS.md](docs/JOB-HUNTER-TOOLS.md); repo này hiện chỉ làm **phần 1**.
+Repo **chỉ có Phần 1**. Không tìm việc, không chấm điểm, không viết thư, không nộp hồ sơ, không có
+server, không có UI, không phụ thuộc gói ngoài nào.
 
 Hợp đồng nguồn: [docs/CONTRACT.md](docs/CONTRACT.md).
 
@@ -58,7 +58,7 @@ nguyên được về đúng chỗ nó nằm.
 
 - **PDF**: tự giải nén luồng nội dung, đọc `/ToUnicode` của **từng font** (nên tiếng Việt có dấu vẫn
   đúng), dựng lại dòng và khoảng trắng từ toạ độ glyph. Chỉ dùng `node:zlib`, **không thư viện ngoài**.
-- **DOCX**: đọc mục lục ZIP + `word/document.xml`, nhận cả `wps:pStyle` của Word.
+- **DOCX**: đọc mục lục ZIP + `word/document.xml`, nhận `w:pStyle` (tiêu đề) và `w:numPr` (bullet).
 - **MD/TXT**: đọc UTF-8; tiêu đề mục nhận cả bản có dấu và không dấu (`KINH NGHIEM LAM VIEC`).
 
 ## Cài vào DSH
@@ -79,12 +79,9 @@ Bundle khai trong [plugins/careerpilot/package.json](plugins/careerpilot/package
 node plugins/careerpilot/tests/cv-part1.test.mjs
 ```
 
-- [cv-part1.test.mjs](plugins/careerpilot/tests/cv-part1.test.mjs) — **18/18**: fixture PDF/DOCX sinh
-  tại chỗ (không kèm CV thật), schema 8 khoá, roundtrip `save_profile`/`get_profile`, chống path
-  traversal, các ca từ chối.
-- [core.test.mjs](plugins/careerpilot/tests/core.test.mjs) 17, [tools.test.mjs](plugins/careerpilot/tests/tools.test.mjs)
-  15, [html.test.mjs](plugins/careerpilot/tests/html.test.mjs) 5 — test của các module Phần 5 còn trên
-  đĩa (chưa đăng ký làm tool). Tổng **55/55**.
+[cv-part1.test.mjs](plugins/careerpilot/tests/cv-part1.test.mjs) — **18/18 đạt**: fixture PDF và DOCX
+sinh tại chỗ (không kèm CV thật của ai), schema 8 khoá, `parse_cv` trên PDF/DOCX/MD/`cvText`, bất biến
+giữ nguyên văn, roundtrip `save_profile`/`get_profile`, chống path traversal, các ca từ chối.
 
 Bằng chứng chạy thật trên một CV PDF 3 trang (TopCV): [plugins/careerpilot/docs/evidence.md](plugins/careerpilot/docs/evidence.md).
 
@@ -94,22 +91,31 @@ Bằng chứng chạy thật trên một CV PDF 3 trang (TopCV): [plugins/career
 |---|---|
 | [README.md](README.md) | Tài liệu này |
 | [docs/CONTRACT.md](docs/CONTRACT.md) | Hợp đồng Phần 1: tool, schema, nơi lưu, xử lý lỗi |
-| [docs/JOB-HUNTER-TOOLS.md](docs/JOB-HUNTER-TOOLS.md) | Danh sách 7 phần của Job Hunter và repo đang làm tới đâu |
-| [package.json](package.json) | Root workspace (`test`, `check:plugin`) |
-| [pnpm-workspace.yaml](pnpm-workspace.yaml) | Workspace: `plugins/*`, `apps/*`, `packages/*` |
-| [.gitignore](.gitignore) | Chặn `data/profiles/`, `data/runtime/`, `.env`, tài liệu sinh ra |
+| [package.json](package.json) | Script `test`, `test:plugin`, `check:plugin` — không có dependency |
+| [.gitignore](.gitignore) | Chặn `data/profiles/` (CV cá nhân), `data/tmp/`, `.env` |
 | [plugins/careerpilot/](plugins/careerpilot/) | Bundle DSH — xem [README riêng](plugins/careerpilot/README.md) |
 | [plugins/careerpilot/src/](plugins/careerpilot/src/) | `tools-cv.js`, `master-cv.js`, `cv-parse.js`, `pdf-structure.js`, `pdf-text.js`, `docx-text.js`, `profile-store.js`, `text.js`, `files.js` |
-| [plugins/careerpilot/tests/](plugins/careerpilot/tests/) | Test (`node --test`) |
+| [plugins/careerpilot/tests/](plugins/careerpilot/tests/) | `cv-part1.test.mjs` |
 | [plugins/careerpilot/acceptance.json](plugins/careerpilot/acceptance.json) | Tiêu chí chấp nhận |
-| [apps/](apps/) | **Di sản của phạm vi cũ (Phần 5)** — Express + React cho tailor/letter; không liên quan Phần 1, sẽ gỡ |
 
-## Chưa làm (theo yêu cầu: làm Phần 1 trước)
+Chín tệp trong `src/` là **toàn bộ** mã của plugin:
 
-- Xoá hẳn các module Phần 5 còn trên đĩa (`tailor.js`, `letter.js`, `prepare.js`, `score.js`,
-  `jd-parse.js`, `html.js`, `pdf.js`, `tools.js`, `tools-render.js`, `labels.js`, `skills.js`) và `apps/`.
+| Tệp | Vai trò |
+|---|---|
+| `tools-cv.js` | Ba tool + schema Master CV + bộ đọc nguồn (chọn định dạng, giới hạn 8 MiB) |
+| `master-cv.js` | Văn bản CV → Master CV JSON, gom `warnings` cho mục không ánh xạ |
+| `cv-parse.js` | Nhận diện mục (MỤC TIÊU, KINH NGHIỆM, …), tách bullet, tách mốc thời gian |
+| `pdf-structure.js` | Đọc cấu trúc PDF: giải nén luồng, mục lục object, `/ToUnicode`, `/W` |
+| `pdf-text.js` | Ghép chữ từ toán tử vẽ chữ, dựng lại dòng và khoảng trắng |
+| `docx-text.js` | Đọc ZIP + `word/document.xml` → văn bản có tiêu đề và bullet |
+| `profile-store.js` | `data/profiles/<id>.json` + `index.json`, chặn đường dẫn thoát thư mục |
+| `text.js` | Tiện ích chuỗi thuần (bỏ HTML, tách dòng, slug, tidy) |
+| `files.js` | `safeFileName`, `assertInside` |
+
+## Chưa làm
+
 - OCR cho CV dạng ảnh scan.
-- Các phần 2–7 của Job Hunter ([docs/JOB-HUNTER-TOOLS.md](docs/JOB-HUNTER-TOOLS.md)).
+- Các phần 2–7 của Job Hunter (khớp việc, chấm điểm, điều chỉnh CV, viết thư, nộp hồ sơ).
 
 ## Giấy phép
 

@@ -4,25 +4,110 @@
  * Chạy: node tests/cv-part1.test.mjs
  *
  * Toàn bộ fixture được **sinh tại chỗ**, không kèm CV thật của ai: PDF dựng tay bằng cú pháp PDF tối
- * giản, DOCX dựng bằng chính bộ ghi DOCX của plugin, phần còn lại là Markdown.
+ * giản, DOCX dựng bằng một ZIP "stored" tối giản, phần còn lại là Markdown.
  */
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, rm, readFile, readdir, writeFile, mkdir } from 'node:fs/promises'
+import { mkdtemp, rm, readFile, readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { apply } from '../index.js'
 import { cvToolDefinitions, CV_TOOL_NAMES, parseCvTool, saveProfileTool, getProfileTool } from '../src/tools-cv.js'
-import { markdownToDocx } from '../src/docx.js'
 import { saveProfile, getProfile, profileId, profilesDir } from '../src/profile-store.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** Signal không bao giờ huỷ, giống exec của harness. */
 const liveExec = { signal: new AbortController().signal }
+
+/**
+ * DOCX tối giản từ các đoạn văn: ZIP "stored" (không nén) chỉ chứa `word/document.xml` và
+ * `[Content_Types].xml`. Bộ đọc của plugin đọc mục lục ZIP + `word/document.xml`, nên file này đủ
+ * để kiểm đường DOCX mà không cần thư viện ngoài.
+ *
+ * @param {{ text: string, style?: string, bullet?: boolean }[]} paragraphs
+ */
+function buildDocx(paragraphs) {
+  const body = paragraphs
+    .map(({ text, style, bullet }) => {
+      const pPr = []
+      if (style !== undefined) pPr.push(`<w:pStyle w:val="${style}"/>`)
+      if (bullet === true) pPr.push('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>')
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      return `<w:p>${pPr.length > 0 ? `<w:pPr>${pPr.join('')}</w:pPr>` : ''}<w:r><w:t xml:space="preserve">${escaped}</w:t></w:r></w:p>`
+    })
+    .join('')
+  const documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+    + `<w:body>${body}</w:body></w:document>`
+  const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '</Types>'
+
+  return buildStoredZip([
+    { name: '[Content_Types].xml', data: Buffer.from(contentTypes, 'utf8') },
+    { name: 'word/document.xml', data: Buffer.from(documentXml, 'utf8') },
+  ])
+}
+
+/** ZIP không nén, CRC32 tự tính — đủ để bộ đọc ZIP của plugin mở được. */
+function buildStoredZip(entries) {
+  const locals = []
+  const centrals = []
+  let offset = 0
+  for (const entry of entries) {
+    const nameBytes = Buffer.from(entry.name, 'utf8')
+    const crc = crc32(entry.data)
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    local.writeUInt16LE(20, 4)
+    local.writeUInt16LE(0x0800, 6) // tên tệp là UTF-8
+    local.writeUInt16LE(0, 8) // stored
+    local.writeUInt32LE(crc, 14)
+    local.writeUInt32LE(entry.data.length, 18)
+    local.writeUInt32LE(entry.data.length, 22)
+    local.writeUInt16LE(nameBytes.length, 26)
+    locals.push(local, nameBytes, entry.data)
+
+    const central = Buffer.alloc(46)
+    central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt16LE(20, 4)
+    central.writeUInt16LE(20, 6)
+    central.writeUInt16LE(0x0800, 8)
+    central.writeUInt16LE(0, 10)
+    central.writeUInt32LE(crc, 16)
+    central.writeUInt32LE(entry.data.length, 20)
+    central.writeUInt32LE(entry.data.length, 24)
+    central.writeUInt16LE(nameBytes.length, 28)
+    central.writeUInt32LE(offset, 42)
+    centrals.push(central, nameBytes)
+
+    offset += local.length + nameBytes.length + entry.data.length
+  }
+  const centralBuffer = Buffer.concat(centrals)
+  const end = Buffer.alloc(22)
+  end.writeUInt32LE(0x06054b50, 0)
+  end.writeUInt16LE(entries.length, 8)
+  end.writeUInt16LE(entries.length, 10)
+  end.writeUInt32LE(centralBuffer.length, 12)
+  end.writeUInt32LE(offset, 16)
+  return Buffer.concat([...locals, centralBuffer, end])
+}
+
+/** CRC32 của ZIP. */
+function crc32(buffer) {
+  let crc = 0xffffffff
+  for (const byte of buffer) {
+    crc ^= byte
+    for (let bit = 0; bit < 8; bit += 1) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1
+  }
+  return (crc ^ 0xffffffff) >>> 0
+}
 
 /** PDF tối giản một trang, font Helvetica, không nén — đủ để bộ trích chữ đọc được. */
 function buildPdf(lines) {
@@ -193,10 +278,23 @@ test('parse_cv: mọi dòng giữ nguyên văn bản CV, không thêm chữ', as
   })
 })
 
-test('parse_cv: đọc DOCX', async () => {
+test('parse_cv: đọc DOCX (tiêu đề qua w:pStyle, bullet qua w:numPr)', async () => {
   await withTempWorkspace(async () => {
     const path = join(process.cwd(), 'cv.docx')
-    await writeFile(path, markdownToDocx(MARKDOWN_CV))
+    await writeFile(path, buildDocx([
+      { text: 'TRAN THI TEST', style: 'Heading1' },
+      { text: 'Frontend Developer · tranthitest@example.com · 0912345678 · Ha Noi' },
+      { text: 'Mục tiêu nghề nghiệp', style: 'Heading2' },
+      { text: 'Frontend developer 3 năm kinh nghiệm với React và TypeScript.' },
+      { text: 'Kinh nghiệm làm việc', style: 'Heading2' },
+      { text: 'Công ty XYZ | Frontend Developer (2021 - 2024)', style: 'Heading3' },
+      { text: 'Xây dựng dashboard quản trị bằng React và TypeScript.', bullet: true },
+      { text: 'Giảm thời gian tải trang đầu từ 4,2s xuống 1,6s.', bullet: true },
+      { text: 'Học vấn', style: 'Heading2' },
+      { text: '2017 - 2021 Đại học Quốc gia | Công nghệ thông tin' },
+      { text: 'Kỹ năng', style: 'Heading2' },
+      { text: 'React, TypeScript, Vite, Testing Library', bullet: true },
+    ]))
 
     const result = await parseCvTool.execute({ cvPath: path }, liveExec)
     assert.equal(result.format, 'docx')

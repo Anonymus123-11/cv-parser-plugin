@@ -3,28 +3,24 @@
 Bằng chứng chạy thật cho plugin `@local/careerpilot` (Phần 1: `parse_cv`, `save_profile`,
 `get_profile`). Ngày: 2026-12-03. Máy: Windows, Node 24 (toolchain đi kèm), không dùng thư viện ngoài.
 
-## 1. Kiểm thử tự động — 55/55 đạt
+## 1. Kiểm thử tự động — 18/18 đạt
+
+Repo chỉ còn **một** bộ test, ứng với đúng mã của Phần 1:
 
 | Bộ | Tệp | Kết quả | Nội dung |
 |---|---|---|---|
 | Phần 1 | `tests/cv-part1.test.mjs` | **18 pass / 0 fail** | đăng ký đúng 3 tool, schema Master CV 8 khoá, đọc PDF/DOCX/MD, `cvText`, ca từ chối (cả hai nguồn / không nguồn / khoá lạ / tệp thiếu / tệp rỗng / PDF không có lớp chữ), roundtrip `save_profile`→`get_profile`, trùng id → hậu tố, `overwrite`, chống path traversal, `index.json` hỏng thì dựng lại |
-| Lõi Phần 5 (còn trên đĩa) | `tests/core.test.mjs` | **17 pass / 0 fail** | tách CV/JD, chấm điểm, bất biến trung thực, song ngữ, ghi `.md`/`.docx` thật |
-| Tool Phần 5 (chưa đăng ký) | `tests/tools.test.mjs` | **15 pass / 0 fail** | contract, đọc nguồn, ghi tệp, từ chối tham số sai, abort trước khi đọc tệp |
-| HTML (Phần 5) | `tests/html.test.mjs` | **5 pass / 0 fail** | escape `<script>`, thẻ heading/bullet, `@page A4` |
 
 Chạy lại:
 
 ```powershell
 node plugins/careerpilot/tests/cv-part1.test.mjs
-node plugins/careerpilot/tests/core.test.mjs
-node plugins/careerpilot/tests/tools.test.mjs
-node plugins/careerpilot/tests/html.test.mjs
 ```
 
 Fixture trong `cv-part1.test.mjs` được **sinh tại chỗ**: PDF dựng tay bằng cú pháp tối giản
-(1 trang, font Helvetica), DOCX dựng bằng `markdownToDocx` của chính plugin. Không có CV thật của ai
-trong repo. Ca "mọi dòng giữ nguyên văn bản CV" khẳng định từng bullet truy nguyên được về một dòng
-của nguồn — đây là test cho bất biến trung thực của Phần 1.
+(1 trang, font Helvetica), DOCX dựng bằng một ZIP "stored" tối giản do chính test tạo. Không có CV thật
+của ai trong repo. Ca "mọi dòng giữ nguyên văn bản CV" khẳng định từng bullet truy nguyên được về một
+dòng của nguồn — đây là test cho bất biến trung thực của Phần 1.
 
 ## 2. Ca đại diện — CV PDF 3 trang do TopCV xuất
 
@@ -79,6 +75,6 @@ Lỗi đã tìm và sửa trong quá trình làm (mỗi lỗi đều có test ho
 - **Chưa cài bundle vào profile DSH đang chạy.** Việc này cần thao tác Plugins → Add plugin rồi mở
   phiên mới; agent không tự làm. Đây là bước kiểm tra cuối của người dùng.
 - **Chưa thử với CV scan ảnh.** Plugin báo lỗi rõ ràng thay vì trả rỗng, nhưng không OCR.
-- **Chưa thử DOCX do Word thật xuất** (chỉ thử DOCX do chính plugin sinh và DOCX chuẩn OOXML).
-  Bộ đọc nhận `w:pStyle` + `w:numPr` nên kỳ vọng chạy được, nhưng chưa có bằng chứng.
+- **Chưa thử DOCX do Word thật xuất** (chỉ thử DOCX chuẩn OOXML do test sinh: `word/document.xml` với
+  `w:pStyle` + `w:numPr`). Bộ đọc nhận đúng hai thẻ đó nên kỳ vọng chạy được, nhưng chưa có bằng chứng.
 - **Chưa thử CV tiếng Anh** hoặc CV nhiều cột (layout 2 cột có thể làm thứ tự dòng sai).

@@ -2,7 +2,7 @@
 
 Plugin cho **Phần 1** của quy trình Job Hunter: biến **CV của ứng viên** (.pdf, .docx, .md, .txt) thành
 **Master CV JSON** và lưu lại để các phần sau dùng. Không tìm việc, không chấm điểm, không viết thư,
-không nộp hồ sơ — những việc đó là Phần 2-7 trong [../../docs/JOB-HUNTER-TOOLS.md](../../docs/JOB-HUNTER-TOOLS.md).
+không nộp hồ sơ — những việc đó là Phần 2-7 của Job Hunter, không có trong repo này.
 
 Hợp đồng đầy đủ: [../../docs/CONTRACT.md](../../docs/CONTRACT.md).
 
@@ -60,7 +60,21 @@ Không gọi mạng. Không chạy tiến trình con. Chi tiết: [docs/permissi
 ## Trạng thái
 
 - `apply(ctx)` đăng ký đúng ba tool của Phần 1 ([index.js](index.js)).
-- Test: `tests/cv-part1.test.mjs` 18/18 đạt; ba bộ test cũ (`core` 17, `tools` 15, `html` 5) vẫn đạt —
-  tổng **55/55**. Bằng chứng chạy thật: [docs/evidence.md](docs/evidence.md).
-- Các module Phần 5 (`tailor.js`, `letter.js`, `prepare.js`, …) **vẫn còn trên đĩa nhưng chưa đăng ký**;
-  chúng sẽ được xoá hoặc chuyển sang bước sau.
+- Test: `tests/cv-part1.test.mjs` — **18/18 đạt**, không có bộ test nào khác. Bằng chứng chạy thật:
+  [docs/evidence.md](docs/evidence.md).
+- Mã nguồn chỉ còn chín tệp phục vụ Phần 1 (xem bảng dưới); mọi module của phạm vi cũ (tailor/letter/
+  score/JD/HTML/PDF-writer) và `apps/` đã được xoá.
+
+## Mã nguồn
+
+| Tệp | Vai trò |
+|---|---|
+| [index.js](index.js) | Entry bundle: `name`, `inject: ['tools']`, `apply(ctx)` |
+| [src/tools-cv.js](src/tools-cv.js) | Định nghĩa ba tool, schema Master CV, chọn định dạng và giới hạn dung lượng |
+| [src/master-cv.js](src/master-cv.js) | Văn bản CV → Master CV JSON + `warnings` cho mục không ánh xạ |
+| [src/cv-parse.js](src/cv-parse.js) | Nhận diện mục, tách bullet, tách mốc thời gian |
+| [src/pdf-structure.js](src/pdf-structure.js) | Cấu trúc PDF: giải nén, mục lục object, `/ToUnicode`, `/W` |
+| [src/pdf-text.js](src/pdf-text.js) | Ghép chữ, dựng lại dòng và khoảng trắng |
+| [src/docx-text.js](src/docx-text.js) | ZIP + `word/document.xml` → văn bản |
+| [src/profile-store.js](src/profile-store.js) | `data/profiles/<id>.json` + `index.json`, chặn thoát thư mục |
+| [src/text.js](src/text.js), [src/files.js](src/files.js) | Tiện ích chuỗi và hệ tệp |

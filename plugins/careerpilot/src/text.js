@@ -104,27 +104,6 @@ export function slug(value, fallback = 'document') {
   return base === '' ? fallback : base;
 }
 
-/** Cắt chuỗi về tối đa `max` ký tự, thêm dấu ba chấm. */
-export function clip(value, max = 200) {
-  const text = String(value ?? '');
-  if (text.length <= max) return text;
-  return `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
-}
-
-/** Đếm số lần xuất hiện của một chuỗi con (không phân biệt hoa thường). */
-export function countOccurrences(haystack, needle) {
-  if (needle === '') return 0;
-  const lowerHay = haystack.toLowerCase();
-  const lowerNeedle = needle.toLowerCase();
-  let count = 0;
-  let index = lowerHay.indexOf(lowerNeedle);
-  while (index !== -1) {
-    count += 1;
-    index = lowerHay.indexOf(lowerNeedle, index + lowerNeedle.length);
-  }
-  return count;
-}
-
 /** Chuẩn hoá khoảng trắng và cắt hai đầu. */
 export function tidy(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();

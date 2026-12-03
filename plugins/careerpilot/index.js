@@ -8,7 +8,7 @@ export const inject = ['tools']
  *
  * Đăng ký đúng ba tool: `parse_cv` (đọc CV → Master CV JSON), `save_profile` (lưu vào
  * `data/profiles/`), `get_profile` (đọc lại). Các phần 2-7 (tìm việc, chấm điểm, viết thư, nộp hồ sơ)
- * chưa được bật — xem `docs/JOB-HUNTER-TOOLS.md`.
+ * không có trong bundle này.
  */
 export function apply(ctx) {
   for (const definition of cvToolDefinitions) ctx.tools.register(definition)

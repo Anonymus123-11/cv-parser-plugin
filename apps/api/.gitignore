@@ -1,7 +1,0 @@
-node_modules/
-.npm-cache/
-.cache/
-dist/
-.tmp-tests/
-.env
-smoke-*.log

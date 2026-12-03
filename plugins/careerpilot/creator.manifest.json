@@ -10,11 +10,11 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "23d53bc468e8d74320480b0c61479a039d687ef733bbd3e2202452973cc67930"
+      "sha256": "167671c37ba025c134d99da8438f424ba432f47270fa9312a033a5ae397132b6"
     },
     {
       "path": "acceptance.json",
-      "sha256": "ef4c4165d5e9f1467bca63e86e4b8b963ab4e65b809cb2321572b2186b976fa2"
+      "sha256": "9505b1516426d936c819e1ff0f0b6796f327e0b01b74d64e11f6794605b1d302"
     },
     {
       "path": "cordis.patch.yml",
@@ -22,7 +22,7 @@
     },
     {
       "path": "docs/evidence.md",
-      "sha256": "228344bce2960fb286b1dd80fe6cc50badcba9942749a47a12bf4598d7ecbd1c"
+      "sha256": "aa32f40cad0c7018cb54cfcc472701b8bb604af58e47374a25a4510e5369fc63"
     },
     {
       "path": "docs/permissions.md",
@@ -30,7 +30,7 @@
     },
     {
       "path": "index.js",
-      "sha256": "e61b1ff19bd0ffb8aa0b1b5f62ecec5e08a19b50471656c89cbecb3c39abbd2b"
+      "sha256": "26d97267b12cd26567ca4126ab7458f62d4d06df829df5f0c1d8a8120d40ae29"
     },
     {
       "path": "package.json",
@@ -45,32 +45,8 @@
       "sha256": "78ec0590b7fb2586b0cd61803473dc77dc202b70d6637ec5fbb6934620ec05df"
     },
     {
-      "path": "src/docx.js",
-      "sha256": "71f00dc2063a7a6f7210ed25780ef6b6c1206e7f7b7db2b5a4ffb7c2746de4a6"
-    },
-    {
       "path": "src/files.js",
-      "sha256": "70fda24700a3ec876c32127192d8a6e281d83bf97167bde03910981dadccf07c"
-    },
-    {
-      "path": "src/html.js",
-      "sha256": "7571072ccba61f73addf047a153bed0c1441eb911a24a04642e805396aa168e8"
-    },
-    {
-      "path": "src/index.js",
-      "sha256": "a3a4fd3bb1f6d2a251d3587c722797c1b247eb0360c6831315d7433d571fa78d"
-    },
-    {
-      "path": "src/jd-parse.js",
-      "sha256": "acf84c38eba273f0e63df18dbc3c739c3e0044297fadc45e6e1e29886af3143d"
-    },
-    {
-      "path": "src/labels.js",
-      "sha256": "474c96fcf5bc5d0be2c9afdefa77a31c61033430207e817f7f4b6f4b86a7ec37"
-    },
-    {
-      "path": "src/letter.js",
-      "sha256": "87b80d35c251314626f31a6c0b2c0e60925054f2ea5767db65db298edbc4de16"
+      "sha256": "bbbc3aef6a2e3e1c31d606cbcf6220eca33962b5330585586059783c38d07225"
     },
     {
       "path": "src/master-cv.js",
@@ -85,72 +61,20 @@
       "sha256": "d77af5732b663646cd624b6506f3bffa29dfac309d6562dd1cd21dfec655d45c"
     },
     {
-      "path": "src/pdf.js",
-      "sha256": "1405fef73d935decc54dff38d7d523d6c4a64791426fc2624a689490b48392a2"
-    },
-    {
-      "path": "src/prepare.js",
-      "sha256": "955a7cc8543e11774ae3e00837c1c903ab7688bd46eed5ee316a3358d175b6c9"
-    },
-    {
       "path": "src/profile-store.js",
       "sha256": "8114aef123d05fc26063938a17f50cbb19ce5ce9d89c37d5c474fff4e9ba8b01"
     },
     {
-      "path": "src/score.js",
-      "sha256": "f3a2d25cb486538f6dd171319191a614766958bab7c42ac187375f8cf1c5f512"
-    },
-    {
-      "path": "src/skills.js",
-      "sha256": "c46dba6cc040f1335c74c502f7717356df9add988e574eb67a3bf9afc80603e2"
-    },
-    {
-      "path": "src/tailor.js",
-      "sha256": "96514502be22aff0d50d4ada4c0a2ffac73f0b3694c2682b7d596596cc3ce0c5"
-    },
-    {
       "path": "src/text.js",
-      "sha256": "30a11425d7b03327ab90ca598dfd6906b18ed6d2d36d43ccb7527ed693b92c74"
+      "sha256": "a5e53a9330cb3ccac711544a2c95df4528a80d27cbd82a3b7fae081ffc90f222"
     },
     {
       "path": "src/tools-cv.js",
       "sha256": "282bd70619680ba90944bff8aca7a34e14b7d487b065f71ead34f6e30d1e482b"
     },
     {
-      "path": "src/tools-render.js",
-      "sha256": "f3715bb890f3d05fd8c94bb263abb5e4bcba08ff0131494ba7303b103cbb9da1"
-    },
-    {
-      "path": "src/tools.js",
-      "sha256": "239e5d6fe7900835c2c24ae1239bb311fa6b68f93a1a683292bd91d82f236923"
-    },
-    {
-      "path": "tests/core.test.mjs",
-      "sha256": "d861f6f8c81190be816ca852f8a8337b5f672f4835bc87d8930846d5f2d2bf15"
-    },
-    {
       "path": "tests/cv-part1.test.mjs",
-      "sha256": "06b4280bc8d4cbcdacf24ad6368f281876dd88ff33cfaf7da61c620be8c469d8"
-    },
-    {
-      "path": "tests/fixtures/cv-backend-dotnet.md",
-      "sha256": "3c36be2d1380af7df782bcb88b97d4e81cbb894b553d18813ad8b7287e3b428e"
-    },
-    {
-      "path": "tests/fixtures/jd-backend-dotnet.txt",
-      "sha256": "a1f6d14f3edf0068701880f82a5623ccde015f11d5ad3080d69fca70cdc32df4"
-    },
-    {
-      "path": "tests/fixtures/jd-marketing-offtarget.txt",
-      "sha256": "aee18bc96b053dfedfad32f394745c110fa4686e37d2035362d383924ee1d701"
-    },
-    {
-      "path": "tests/html.test.mjs",
-      "sha256": "b8722e786fc9a69c0b1c5d0a802420ae8ad129a92a005bf365e94ee18b98925e"
-    },
-    {
-      "path": "tests/tools.test.mjs",
-      "sha256": "2ac10aba206521fb4e130a50f0fa726129c44fa3d2a4a6038e965c2acfd2982d"
+      "sha256": "61fecb064fef8ef976d293c0f4489a5ea8de73e9699f43f3a4a9daa862589362"
     }
   ],
   "dependencies": [],
