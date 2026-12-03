@@ -13,41 +13,29 @@ thao tác trong GitHub Desktop (nhãn nút giữ nguyên tiếng Anh như giao d
 | Private/Public | Bạn chọn; xem mục 3 về hệ quả giấy phép MIT |
 | Khởi tạo README trên GitHub | **Không** — repo đã có [README.md](../README.md) ở máy |
 
-## 1. Trước khi làm: có `.git` sẵn hay chưa
+## 1. Trạng thái repo hiện tại (đã chuẩn bị sẵn)
 
-Mở `D:\CareerPilot-plugin` trong File Explorer, bật **View → Show → Hidden items** và tìm thư mục
-`.git`.
+`D:\CareerPilot-plugin` **đã là một git repository**: có `.git`, nhánh `main`, và một commit đầu tiên
+`1d16316 feat: CareerPilot — DSH plugin (CV + JD -> tailored CV + application letter) and FE/BE project`
+gồm 104 tệp (~0,49 MB), làm việc cây sạch (`git status` không còn gì). Repo **chưa có remote**, nên
+việc của bạn chỉ là *Add local repository* rồi *Publish repository* (mục 2 và 3) — **không** cần
+"create a repository" và **không** cần commit lại.
 
-- **Chưa có `.git`** (trạng thái của repo lúc viết tài liệu này): làm mục 2, GitHub Desktop sẽ tự
-  tạo repository.
-- **Đã có `.git`** (một agent có thể đã `git init`): bỏ qua phần "create a repository" trong mục 2,
-  chỉ cần *Add local repository*. Sau đó kiểm tra:
-  - `Current Branch` có phải `main` không; nếu là `master`, xem mục 7.
-  - `Repository → Repository settings → Remote`: nếu đã trỏ tới một repo GitHub khác thì sửa URL
-    hoặc bấm *Remove remote* rồi publish lại.
-  - `History`: nếu đã có commit chứa dữ liệu CV thật, xử lý theo mục 7 trước khi push.
+Kiểm tra nhanh trong GitHub Desktop sau khi add:
 
-### 1b. Dọn thư mục rác do công cụ tạo ra (quan trọng)
+- **Current Branch** = `main`.
+- **Changes** trống; **History** có đúng 1 commit ở trên.
+- **Repository → Repository settings → Remote**: trống (chưa publish).
 
-Trong root hiện có các thư mục **không nằm trong `.gitignore`** và không thuộc về dự án:
+Nếu bạn muốn commit đầu tiên mang tên khác, dùng `Repository → Repository settings` hoặc amend trước
+khi publish; sau khi publish thì lịch sử đã công khai.
 
-| Thư mục | Dung lượng đo được |
-|---|---|
-| `.npm-cache/` | ~139 MB |
-| `.corepack/` | ~56 MB |
-| `.appdata/`, `.locallow/` | rỗng, nhưng vẫn sẽ vào git |
+### 1b. Rác công cụ — đã xử lý
 
-Chúng là cache của npm/corepack khi chạy `pnpm` trên máy này. Nếu commit, repo phình gần 200 MB, push
-rất chậm và có nguy cơ bị từ chối. Trước khi commit, tự thêm vào `.gitignore`:
-
-```gitignore
-.npm-cache/
-.corepack/
-.appdata/
-.locallow/
-```
-
-(Tài liệu này không sửa `.gitignore` thay bạn.) Nếu đã lỡ commit, xử lý theo mục 7.
+Các thư mục cache từng có trong root (`.npm-cache/` ~139 MB, `.corepack/` ~56 MB, `.appdata/`,
+`.locallow/`, `.pnpm-home/`) **đã được xoá**, và `.gitignore` đã chặn chúng cùng `data/tmp/`.
+Kiểm chứng: `git ls-files | Measure-Object` = 104 tệp, tổng 0,49 MB — không có `node_modules/`,
+`dist/`, `.env`, tài liệu sinh ra hay dữ liệu CV cá nhân. Không cần làm gì thêm ở bước này.
 
 ## 2. Add local repository và tạo repository
 
