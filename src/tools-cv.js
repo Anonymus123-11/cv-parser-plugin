@@ -140,7 +140,7 @@ const GET_PROFILE_OUTPUT = {
     savedAt: { type: 'string' },
     label: { type: 'string' },
     sourceFile: { type: 'string' },
-    masterCv: { type: ['object', 'null'], additionalProperties: true },
+    masterCv: { type: 'object', additionalProperties: true },
     available: { type: 'array', items: { type: 'object', additionalProperties: true } },
     summary: { type: 'string' },
     warnings: { type: 'array', items: { type: 'string' } },
@@ -402,7 +402,7 @@ export const getProfileTool = {
       )
     }
 
-    return {
+    const payload = {
       ok: result.found,
       tool: 'get_profile',
       found: result.found,
@@ -410,13 +410,15 @@ export const getProfileTool = {
       savedAt: result.savedAt,
       label: result.label,
       sourceFile: result.sourceFile,
-      masterCv: result.masterCv,
       available: result.available,
       summary: result.found
         ? `Profile "${result.id}" lưu lúc ${result.savedAt}.`
         : `Không có profile nào khớp${input.id ? ` id "${input.id}"` : ''}.`,
       warnings,
     }
+    // masterCv chỉ có mặt khi thật sự tìm thấy profile: schema tool không nhận type mảng (`['object','null']`).
+    if (result.masterCv !== null) payload.masterCv = result.masterCv
+    return payload
   },
 }
 
