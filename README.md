@@ -58,7 +58,7 @@ npm install
 node --test test
 ```
 
-18 test: đăng ký đủ 10 tool + 2 skill, contract `render()` trả mảng content block, ingest TXT/MD, file lạc/thiếu/quá lớn, trùng tên → `name-2.txt`, `facts_add` (user → confirmed / file → pending), `facts_list`, `facts_update`, `facts_delete`, `facts_merge` (trỏ lại duplicate + `factIds` trong profile), `profile_save` chặn fact id lạ (`UNKNOWN_FACT`) và không ghi file, chuỗi save → confirm → save ra version 2, `profile_confirm` khi chưa có profile (`NOT_FOUND`), `profile_status`, `INVALID_ARGS`, tham số lồng nhau dạng JSON string, và guard chống ghi ra ngoài `careerpilot/`.
+20 test: đăng ký đủ 10 tool + 2 skill, contract `render()` trả mảng content block, **mọi schema (parameters + output) nằm trong tập JSON Schema mà runtime chấp nhận** (không `type` dạng mảng, `additionalProperties` chỉ boolean), `profile_get` nhận cả profile lẫn `null`, ingest TXT/MD, file lạc/thiếu/quá lớn, trùng tên → `name-2.txt`, `facts_add` (user → confirmed / file → pending), `facts_list`, `facts_update`, `facts_delete`, `facts_merge` (trỏ lại duplicate + `factIds` trong profile), `profile_save` chặn fact id lạ (`UNKNOWN_FACT`) và không ghi file, chuỗi save → confirm → save ra version 2, `profile_confirm` khi chưa có profile (`NOT_FOUND`), `profile_status`, `INVALID_ARGS`, tham số lồng nhau dạng JSON string, và guard chống ghi ra ngoài `careerpilot/`.
 
 PDF/DOCX không nằm trong suite vì cần fixture nhị phân; đã thử tay với một CV PDF thật (3 trang → 4107 ký tự) và một DOCX có text (83 ký tự), cả hai `error: null`.
 
@@ -71,5 +71,6 @@ PDF/DOCX không nằm trong suite vì cần fixture nhị phân; đã thử tay 
 ## Ghi chú kỹ thuật (khác biệt so với §11.0)
 
 - `@deepseek-ai/dsh-tools` và `@deepseek-ai/dsh-error` **không resolve được** từ một bundle đã cài trong profile của DSH 0.2.2-rc.5 (package nằm trong `app.asar`; bản trên npm registry chỉ có `0.0.1-rc.1`). Vì vậy tool được khai báo bằng object thuần mà `ctx.tools.register` nhận — đúng cách mọi plugin đang chạy trong profile này làm — và `lib/errors.js` thử `import('@deepseek-ai/dsh-error')` trước, fallback về class cùng contract (`message` + `code`).
-- `parameters` là JSON Schema (contract thật của bản đang cài), không phải shape `{ type, required }` trong tài liệu. Tham số lồng nhau phức tạp (`facts`, `data`, `patch`) vẫn được zod validate lại trong `execute`, và chấp nhận cả dạng JSON string để phòng runtime từ chối schema lồng.
+- `parameters` và `output.schema` phải nằm trong **tập JSON Schema con** của runtime (`type/oneOf/properties/required/additionalProperties/items/enum/const` + `description/title/default/examples`; `type` là **một** chuỗi, không có mảng type; `additionalProperties` chỉ boolean; `oneOf` ≥ 2 nhánh và không đứng cạnh các keyword ràng buộc). Bản `0.1.1` sửa lỗi `schema.type must be a single type string (type arrays are not supported)`: `profile_get` khai báo `oneOf: [{ type: 'object' }, { type: 'null' }]` thay cho `type: ['object', 'null']`. Có test chặn tái phát.
+- Tham số lồng nhau phức tạp (`facts`, `data`, `patch`) được zod validate lại trong `execute`, và chấp nhận cả dạng JSON string để phòng runtime từ chối schema lồng.
 - `defineTool` của runtime chỉ bọc lại một registry-ready definition, nên bỏ qua nó không đổi hành vi.

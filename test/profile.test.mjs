@@ -423,6 +423,152 @@ test('nested arguments also arrive as JSON strings', async () => {
   assert.equal(saved.version, 1)
 })
 
+const SCHEMA_TYPES = ['object', 'array', 'string', 'number', 'integer', 'boolean', 'null']
+const CONSTRAINT_KEYWORDS = new Set([
+  'type',
+  'oneOf',
+  'properties',
+  'required',
+  'additionalProperties',
+  'items',
+  'enum',
+  'const',
+])
+const ANNOTATION_KEYWORDS = new Set(['description', 'title', 'default', 'examples'])
+const ONE_OF_SIBLING_KEYWORDS = ['properties', 'required', 'additionalProperties', 'items', 'enum', 'const']
+
+/**
+ * The tool runtime accepts only this JSON Schema subset (§ proven against
+ * `assertSupportedJsonSchema` in DSH 0.2.2-rc.5): single-string `type`, no type
+ * arrays, no `$ref`, and `additionalProperties` only as a boolean.
+ *
+ * @param {any} node
+ * @param {string} [at]
+ * @returns {string[]} violations; empty means the runtime will accept the schema
+ */
+function schemaViolations(node, at = 'schema') {
+  const violations = []
+  if (node === null || typeof node !== 'object' || Array.isArray(node)) return [`${at} must be a schema object`]
+  for (const key of Object.keys(node)) {
+    if (CONSTRAINT_KEYWORDS.has(key) || ANNOTATION_KEYWORDS.has(key)) continue
+    violations.push(`${at}.${key} is not a supported keyword`)
+  }
+  const hasType = Object.hasOwn(node, 'type')
+  const hasOneOf = Object.hasOwn(node, 'oneOf')
+  if (hasType && hasOneOf) return [...violations, `${at} cannot declare both type and oneOf`]
+  if (!hasType && !hasOneOf) {
+    for (const key of ONE_OF_SIBLING_KEYWORDS) {
+      if (Object.hasOwn(node, key)) violations.push(`${at}.${key} requires type or oneOf`)
+    }
+    return violations
+  }
+  if (hasOneOf) {
+    const branches = node.oneOf
+    if (!Array.isArray(branches) || branches.length < 2) violations.push(`${at}.oneOf must hold at least two schemas`)
+    else branches.forEach((branch, index) => violations.push(...schemaViolations(branch, `${at}.oneOf[${index}]`)))
+    for (const key of ONE_OF_SIBLING_KEYWORDS) {
+      if (Object.hasOwn(node, key)) violations.push(`${at}.${key} is not supported beside oneOf`)
+    }
+    return violations
+  }
+  if (typeof node.type !== 'string' || !SCHEMA_TYPES.includes(node.type)) {
+    violations.push(
+      Array.isArray(node.type)
+        ? `${at}.type must be a single type string (type arrays are not supported)`
+        : `${at}.type must be one of ${SCHEMA_TYPES.join('/')}`,
+    )
+    return violations
+  }
+  const allowed = { properties: ['object'], required: ['object'], additionalProperties: ['object'], items: ['array'] }
+  for (const [key, types] of Object.entries(allowed)) {
+    if (Object.hasOwn(node, key) && !types.includes(node.type)) violations.push(`${at}.${key} requires type ${types[0]}`)
+  }
+  for (const key of ['enum', 'const']) {
+    if (Object.hasOwn(node, key) && !['string', 'number', 'integer', 'boolean', 'null'].includes(node.type)) {
+      violations.push(`${at}.${key} requires a scalar type`)
+    }
+  }
+  if (Object.hasOwn(node, 'additionalProperties') && typeof node.additionalProperties !== 'boolean') {
+    violations.push(`${at}.additionalProperties must be a boolean`)
+  }
+  if (hasType && node.type === 'object') {
+    const properties = node.properties ?? {}
+    if (Object.hasOwn(node, 'required')) {
+      if (!Array.isArray(node.required) || node.required.some((key) => typeof key !== 'string')) {
+        violations.push(`${at}.required must be an array of strings`)
+      } else {
+        for (const key of node.required) {
+          if (!Object.hasOwn(properties, key)) violations.push(`${at}.required names "${key}" which is not in properties`)
+        }
+      }
+    }
+    for (const [key, child] of Object.entries(properties)) {
+      violations.push(...schemaViolations(child, `${at}.properties.${key}`))
+    }
+  }
+  if (node.type === 'array' && Object.hasOwn(node, 'items')) {
+    violations.push(...schemaViolations(node.items, `${at}.items`))
+  }
+  return violations
+}
+
+/**
+ * Whether a value satisfies one schema of that subset, as the runtime checks it
+ * before rendering a tool result.
+ *
+ * @param {any} schema
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function valueMatches(schema, value) {
+  if (Array.isArray(schema.oneOf)) return schema.oneOf.filter((branch) => valueMatches(branch, value)).length === 1
+  if (!Object.hasOwn(schema, 'type')) return true
+  switch (schema.type) {
+    case 'object': {
+      if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
+      for (const key of schema.required ?? []) if (!Object.hasOwn(value, key)) return false
+      const properties = schema.properties ?? {}
+      for (const [key, child] of Object.entries(properties)) {
+        if (Object.hasOwn(value, key) && !valueMatches(child, value[key])) return false
+      }
+      if (schema.additionalProperties === false) {
+        for (const key of Object.keys(value)) if (!Object.hasOwn(properties, key)) return false
+      }
+      return true
+    }
+    case 'array':
+      return Array.isArray(value) && (schema.items === undefined || value.every((item) => valueMatches(schema.items, item)))
+    case 'string':
+      return typeof value === 'string'
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value)
+    case 'integer':
+      return Number.isInteger(value)
+    case 'boolean':
+      return typeof value === 'boolean'
+    case 'null':
+      return value === null
+    default:
+      return false
+  }
+}
+
+test('every tool schema stays inside the runtime JSON Schema subset', async () => {
+  const h = await harness()
+  for (const [toolName, definition] of h.tools) {
+    assert.deepEqual(schemaViolations(definition.parameters), [], `${toolName} parameters`)
+    assert.deepEqual(schemaViolations(definition.output.schema), [], `${toolName} output schema`)
+  }
+})
+
+test('profile_get output schema accepts both a profile and null, rejects a bare id', async () => {
+  const h = await harness()
+  const schema = h.tools.get('profile_get').output.schema
+  assert.equal(valueMatches(schema, null), true)
+  assert.equal(valueMatches(schema, { version: 1, confirmedAt: null, data: profileData() }), true)
+  assert.equal(valueMatches(schema, 'f_00000001'), false)
+})
+
 test('the store refuses to write outside careerpilot/', () => {
   const store = createStore({ workspaceRoot: path.join(os.tmpdir(), 'careerpilot-store-guard') })
   assert.throws(() => store.abs('../escape.json'), /path escapes careerpilot\//)

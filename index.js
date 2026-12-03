@@ -295,7 +295,9 @@ export function apply(ctx, config = {}) {
     description:
       'Read the saved profile: { version, confirmedAt, data } or null when none exists yet. data holds basics, targetRoles, seniority, locations, remoteOk, dealBreakers, searchKeywords, skills (each with its fact ids) and gapQuestions.',
     parameters: { type: 'object', additionalProperties: false, properties: {} },
-    output: { schema: { type: ['object', 'null'] }, render: renderJson },
+    // A type array (`type: ['object', 'null']`) is rejected by the tool runtime's
+    // JSON Schema subset, so "object or null" is spelled as a oneOf.
+    output: { schema: { oneOf: [{ type: 'object' }, { type: 'null' }] }, render: renderJson },
     async execute(_args, exec) {
       return readProfile(storeFor(exec))
     },
