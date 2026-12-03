@@ -1,0 +1,22 @@
+Backend Developer (.NET)
+
+Công ty: Công ty TNHH Công nghệ Sao Mai
+Địa điểm: Hồ Chí Minh
+
+Mô tả công việc
+Chúng tôi tìm kiếm Backend Developer có kinh nghiệm với .NET để phát triển hệ thống microservices.
+
+Yêu cầu bắt buộc
+- 2+ năm kinh nghiệm với C# và .NET Core
+- Thành thạo SQL Server và Entity Framework
+- Có kinh nghiệm xây dựng REST API và microservices
+- Hiểu biết về Docker và CI/CD
+- Tiếng Anh đọc hiểu tài liệu kỹ thuật
+
+Điểm cộng
+- Kinh nghiệm với Kubernetes
+- Biết Azure hoặc AWS
+- Có kinh nghiệm Redis hoặc Kafka
+- Tiếng Nhật JLPT N3
+
+Liên hệ: hr@saomai.example.com

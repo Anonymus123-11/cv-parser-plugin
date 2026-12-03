@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "careerpilot",
+  "kind": "plugin",
+  "templateKind": "host",
+  "template": {
+    "source": "@local/dsh-harness-creator",
+    "version": "0.2.0"
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "b2a80a33d6e570bebdabd300274bea7e0e362a2b9bf96be8cb98e0f608a8d986"
+    },
+    {
+      "path": "acceptance.json",
+      "sha256": "ab3e6954be59e4e9a605cbc176b28247be9c8fd524f1f8d5170b6f823cda59ca"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sha256": "bf1c69b019e90ea37d14a3ec1c8b8496beed1430ef2f0c5cec95dd9b6abc2313"
+    },
+    {
+      "path": "docs/evidence.md",
+      "sha256": "fda6fcf1318b99af96ccc2299ef9f3b669a684f963a5cb831bd6e9d6d24a6cec"
+    },
+    {
+      "path": "docs/permissions.md",
+      "sha256": "b4dac098b9a2578a726168fc92a62eeacac3a7d618e24a9a4eb80b13bdc8efe2"
+    },
+    {
+      "path": "index.js",
+      "sha256": "5d91dc56843b3d809add36de8737fea6f7d919ee6353ee24b0eb81f1597debd5"
+    },
+    {
+      "path": "package.json",
+      "sha256": "c05418fb8700ed3a90c5733d3c4235cb754374f2fc1b062cee786b8f7b882771"
+    },
+    {
+      "path": "src/cv-parse.js",
+      "sha256": "f5914888eee702e70ff28cb93bc3c712d9e07404d9aeb2418b09e499b87f0c3a"
+    },
+    {
+      "path": "src/docx.js",
+      "sha256": "ab4e772d6fa282a5030dea8e188bbb45df992ef5bf1bd2e7e3c5eee1a2d99f8c"
+    },
+    {
+      "path": "src/files.js",
+      "sha256": "70fda24700a3ec876c32127192d8a6e281d83bf97167bde03910981dadccf07c"
+    },
+    {
+      "path": "src/html.js",
+      "sha256": "7571072ccba61f73addf047a153bed0c1441eb911a24a04642e805396aa168e8"
+    },
+    {
+      "path": "src/index.js",
+      "sha256": "a3a4fd3bb1f6d2a251d3587c722797c1b247eb0360c6831315d7433d571fa78d"
+    },
+    {
+      "path": "src/jd-parse.js",
+      "sha256": "acf84c38eba273f0e63df18dbc3c739c3e0044297fadc45e6e1e29886af3143d"
+    },
+    {
+      "path": "src/labels.js",
+      "sha256": "474c96fcf5bc5d0be2c9afdefa77a31c61033430207e817f7f4b6f4b86a7ec37"
+    },
+    {
+      "path": "src/letter.js",
+      "sha256": "87b80d35c251314626f31a6c0b2c0e60925054f2ea5767db65db298edbc4de16"
+    },
+    {
+      "path": "src/pdf.js",
+      "sha256": "1405fef73d935decc54dff38d7d523d6c4a64791426fc2624a689490b48392a2"
+    },
+    {
+      "path": "src/prepare.js",
+      "sha256": "955a7cc8543e11774ae3e00837c1c903ab7688bd46eed5ee316a3358d175b6c9"
+    },
+    {
+      "path": "src/score.js",
+      "sha256": "f3a2d25cb486538f6dd171319191a614766958bab7c42ac187375f8cf1c5f512"
+    },
+    {
+      "path": "src/skills.js",
+      "sha256": "c46dba6cc040f1335c74c502f7717356df9add988e574eb67a3bf9afc80603e2"
+    },
+    {
+      "path": "src/tailor.js",
+      "sha256": "96514502be22aff0d50d4ada4c0a2ffac73f0b3694c2682b7d596596cc3ce0c5"
+    },
+    {
+      "path": "src/text.js",
+      "sha256": "30a11425d7b03327ab90ca598dfd6906b18ed6d2d36d43ccb7527ed693b92c74"
+    },
+    {
+      "path": "src/tools-render.js",
+      "sha256": "f3715bb890f3d05fd8c94bb263abb5e4bcba08ff0131494ba7303b103cbb9da1"
+    },
+    {
+      "path": "src/tools.js",
+      "sha256": "239e5d6fe7900835c2c24ae1239bb311fa6b68f93a1a683292bd91d82f236923"
+    },
+    {
+      "path": "tests/core.test.mjs",
+      "sha256": "d861f6f8c81190be816ca852f8a8337b5f672f4835bc87d8930846d5f2d2bf15"
+    },
+    {
+      "path": "tests/fixtures/cv-backend-dotnet.md",
+      "sha256": "3c36be2d1380af7df782bcb88b97d4e81cbb894b553d18813ad8b7287e3b428e"
+    },
+    {
+      "path": "tests/fixtures/jd-backend-dotnet.txt",
+      "sha256": "a1f6d14f3edf0068701880f82a5623ccde015f11d5ad3080d69fca70cdc32df4"
+    },
+    {
+      "path": "tests/fixtures/jd-marketing-offtarget.txt",
+      "sha256": "aee18bc96b053dfedfad32f394745c110fa4686e37d2035362d383924ee1d701"
+    },
+    {
+      "path": "tests/html.test.mjs",
+      "sha256": "b8722e786fc9a69c0b1c5d0a802420ae8ad129a92a005bf365e94ee18b98925e"
+    },
+    {
+      "path": "tests/tools.test.mjs",
+      "sha256": "51a0b0290ed5d6b066bd99eb90aa23bc74d13524f2560dafc14f4d0dd195fe8e"
+    }
+  ],
+  "dependencies": [],
+  "installation": null
+}

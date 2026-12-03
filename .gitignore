@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm-cache/
+.corepack/
+.pnpm-home/
+
+# Tool cache / OS sandbox leftovers (never source)
+.appdata/
+.locallow/
+data/tmp/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Runtime data — personal documents never enter git
+data/runtime/
+careerpilot-out/
+*.db
+*.db-journal
+
+# Env & secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Generated documents
+examples/output/*.pdf
+examples/output/*.docx
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

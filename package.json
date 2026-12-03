@@ -1,0 +1,24 @@
+{
+  "name": "careerpilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CareerPilot — DSH plugin (CV + JD → tailored CV + application letter) and the FE/BE project that calls it through tool calling.",
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test plugins/careerpilot/tests/*.test.mjs",
+    "test:plugin": "node plugins/careerpilot/tests/core.test.mjs && node plugins/careerpilot/tests/tools.test.mjs",
+    "dev": "concurrently -n api,web -c cyan,magenta \"pnpm --filter @careerpilot/api dev\" \"pnpm --filter @careerpilot/web dev\"",
+    "dev:api": "pnpm --filter @careerpilot/api dev",
+    "dev:web": "pnpm --filter @careerpilot/web dev",
+    "build": "pnpm --filter @careerpilot/web build",
+    "check:plugin": "node --check plugins/careerpilot/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "license": "MIT"
+}

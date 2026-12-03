@@ -1,0 +1,29 @@
+{
+  "name": "@careerpilot/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CareerPilot backend: deterministic CV/JD engine, DeepSeek tool-calling agent loop, export writer.",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --import ./tests/ts-loader.mjs --test --test-isolation=none --test-reporter=spec tests/health.test.mjs tests/analyze.test.mjs tests/agent-mock.test.mjs tests/agent-live-loop.test.mjs tests/export-traversal.test.mjs tests/http-guards.test.mjs tests/core-integration.test.mjs",
+    "serve:source": "node --disable-warning=ExperimentalWarning --import ./tests/ts-loader.mjs src/server.ts"
+  },
+  "dependencies": {
+    "@local/careerpilot": "workspace:*",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

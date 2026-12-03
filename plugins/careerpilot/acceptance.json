@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "scopeConfirmed": true,
+  "criteria": [
+    {
+      "id": "work-outcome",
+      "required": true,
+      "status": "passed",
+      "evidence": "Fixture CV backend .NET + JD backend .NET, prepareApplication({language:'both'}): score 60 -> 70, 5 changes (3x promote-skill@skills, reorder@experience 'Thực tập sinh Backend', reorder@projects), project '.NET quản lý kho' moved ahead of the thesis project, 17 bullets per language, matched [.NET, REST API, C#, CI/CD, Docker, English, SQL, SQL Server], missing [Microservices, Japanese, AWS, Azure, Kubernetes, Message Queue, Redis] reported only in gaps. Off-target control: marketing JD gives coverage 0.25 -> CV kept verbatim, changes [], score 16 -> 16 (assertion after <= before). Repro: node plugins/careerpilot/tests/core.test.mjs (17 pass), node plugins/careerpilot/tests/tools.test.mjs (15 pass), node plugins/careerpilot/tests/html.test.mjs (5 pass). Files written for real: cv-vi.md 1682B, cv-vi.docx 8569B, cv-vi.pdf 78873B (%PDF-), cv-en.md/docx/pdf likewise."
+    },
+    {
+      "id": "runtime-integration",
+      "required": true,
+      "status": "passed",
+      "evidence": "apply({tools:{register}}) registers exactly tailor_cv, write_application_letter, prepare_application (tools.test.mjs, 'đăng ký: apply() gắn đúng ba tool'). Live execution through the DSH tool contract: tailorCvTool.execute({cvText,jdText,outputDir}) -> ok:true, documents.en/vi, score.after > score.before, absolute file paths returned; output.render() returns [{type:'text'}] containing 'Điểm khớp ATS' and 'Tệp đã ghi'; exec.signal abort stops before any file read; unknown keys, text+path together, missing file, bad language/format and out-of-range maxBulletsPerRole all rejected with Vietnamese errors. Cross-surface: apps/api boots on the same core (source=@local/careerpilot/core), 29 API tests pass, POST /api/agent (mock) returns modes/toolCalls and exports cv-en.md/cv-en.docx through writeApplicationFiles."
+    }
+  ]
+}
