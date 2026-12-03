@@ -1,34 +1,23 @@
 {
-  "name": "@local/careerpilot",
-  "version": "0.3.0",
+  "name": "@careerpilot/profile",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reads a CV (.pdf/.docx/.md/.txt) into a Master CV JSON, then saves and reloads the profile. Part 1 of a job-hunting workflow.",
   "exports": {
     ".": "./index.js",
-    "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./locale/*.json": "./locale/*.json"
   },
-  "files": [
-    "index.js",
-    "src",
-    "cordis.patch.yml",
-    "locale/*.json",
-    "icon.svg",
-    "docs",
-    "tests",
-    "README.md"
-  ],
-  "scripts": {
-    "test": "node tests/cv-part1.test.mjs"
-  },
-  "engines": {
-    "node": ">=22"
-  },
-  "license": "MIT",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
+  },
+  "scripts": {
+    "test": "node --test test"
+  },
+  "dependencies": {
+    "zod": "^4",
+    "pdf-parse": "^2",
+    "mammoth": "^1"
   }
 }

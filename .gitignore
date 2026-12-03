@@ -1,25 +1,13 @@
-# Phụ thuộc (plugin Phần 1 không cần gói nào, giữ cho an toàn)
+# Phụ thuộc
 node_modules/
-.pnpm-store/
+.npm-cache/
 
-# Dữ liệu chạy thử / tệp tạm
-data/tmp/
-
-# Dữ liệu cá nhân — CV và profile KHÔNG bao giờ vào git
-data/profiles/
-data/runtime/
-careerpilot-out/
-*.db
-*.db-journal
-
-# Đầu ra build
-dist/
-build/
+# Dữ liệu cá nhân: CV, facts và profile KHÔNG bao giờ vào git
+careerpilot/
 
 # Biến môi trường & bí mật
 .env
 .env.local
-.env.*.local
 
 # Trình soạn thảo / hệ điều hành
 .vscode/
@@ -29,7 +17,3 @@ Thumbs.db
 
 # Log
 *.log
-
-# Ghi chú/hướng dẫn chỉ để đọc ở máy — không phải sản phẩm của repo
-docs/GITHUB.md
-docs/JOB-HUNTER-TOOLS.md

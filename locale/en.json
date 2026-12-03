@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "CareerPilot CV parser",
-    "description": "Turns a candidate CV into structured data. The agent gets three tools: parse_cv reads one .pdf, .docx, .md or .txt file (up to 8 MB) or pasted text and returns a Master CV JSON with exactly eight keys — name, contact, summary, skills, experience, education, projects — keeping every bullet verbatim with the source line number; save_profile stores that result under data/profiles/ in the workspace; get_profile reads a stored profile back. Sections the schema has no place for, and anything unreadable, are listed in warnings instead of being dropped. Everything runs locally with Node built-ins: no network, no model call, no child process. Limitations: no OCR, so a scanned image PDF is rejected with a clear message; no .doc; part 1 of the workflow only — matching jobs, scoring, rewriting a CV and writing a cover letter are not included. Turning the plugin off removes the three tools and leaves the written profile files in place."
+    "title": "CareerPilot Profile",
+    "description": "Ingests CVs and documents into sourced facts, then builds and confirms the user profile every other CareerPilot plugin relies on."
   }
 }

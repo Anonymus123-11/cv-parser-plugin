@@ -1,3 +1,7 @@
 - insert:
-    - id: careerpilot
-      name: '@local/careerpilot'
+    - id: careerpilot-profile
+      name: '@careerpilot/profile'
+      config:
+        workspaceRoot: null # null = the runtime's working directory
+        maxFileMb: 10
+        maxReturnChars: 60000

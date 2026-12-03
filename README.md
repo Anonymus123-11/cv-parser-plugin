@@ -1,125 +1,75 @@
-# CareerPilot — plugin DSH đọc CV (Phần 1 Job Hunter)
+# careerpilot-profile
 
-Repo này **chính là** bundle DeepSeek Harness: `package.json` ở gốc khai `dsh.bundle.patch`, nên
-**Plugins → Add plugin** cài được trực tiếp từ URL GitHub của repo.
+Host plugin (P2) của **CareerPilot AI**: tiếp nhận CV và tài liệu, rút ra các **fact có nguồn**, rồi dựng và xác nhận **profile** mà các plugin khác (jobs, cv, review) dùng. Đúng đặc tả §6.2 + §11.1 của tài liệu CareerPilot.
 
-```text
-CV (.pdf / .docx / .md / .txt)  →  parse_cv  →  Master CV JSON  →  save_profile  →  data/profiles/<id>.json
+Package `@careerpilot/profile` · plugin id `careerpilot-profile` · `inject: ['tools', 'skills']` · không gọi LLM, không gọi tool của plugin khác.
+
+## Plugin này thêm gì
+
+10 tool (đều deterministic, chỉ đọc/ghi trong `careerpilot/`):
+
+| Tool | Việc |
+| --- | --- |
+| `profile_ingest({ paths })` | Copy file gốc vào `uploads/<tên>`, trích text, ghi `uploads/<tên>.txt`, trả `[{ file, chars, text, error }]`. PDF qua `pdf-parse`, DOCX qua `mammoth`, TXT/MD/TEX đọc thẳng. File > 10 MB hoặc sai loại → `error` cho riêng file đó, không làm hỏng cả lô. |
+| `facts_add({ facts, source })` | Thêm fact kèm id mới. `source === "user"` → `confirmed`, còn lại `pending`. |
+| `facts_list({ type?, status? })` | Liệt kê fact đã sắp theo loại. |
+| `facts_update({ id, patch })` | Sửa một fact. |
+| `facts_delete({ id })` | Xoá một fact, đồng thời gỡ con trỏ trùng lặp trỏ vào nó. |
+| `facts_merge({ keepId, dropId })` | Gộp 2 fact trùng: xoá `dropId`, chuyển mọi `possibleDuplicateOf` (và `factIds` trong profile) sang `keepId`. |
+| `profile_get()` | Đọc `profile.json` (`null` nếu chưa có). |
+| `profile_save({ data })` | Lưu profile. Chưa xác nhận → ghi đè cùng version; đã xác nhận → `version + 1`, chưa xác nhận. Fact id lạ → `UNKNOWN_FACT`. |
+| `profile_confirm()` | Đóng dấu `confirmedAt` và chuyển mọi fact `pending` → `confirmed`. |
+| `profile_status()` | `{ hasProfile, confirmed, version, factCount, pendingFactCount, uploads }`. |
+
+2 skill (`skills/<name>/SKILL.md`, front matter `name` + `description`):
+
+- `cp-fact-extractor` — §7.1: đọc **một** tài liệu đã ingest, trả fact nhỏ có nguồn, kết thúc bằng `facts_add`.
+- `cp-profile-builder` — §7.2: dựng ProfileData từ fact, kết thúc bằng `profile_save`.
+
+## Dữ liệu plugin sở hữu
+
+```
+<workspaceRoot>/careerpilot/
+  uploads/            # file gốc + <tên>.txt đã trích
+  facts.json          # Fact[]
+  profile.json        # { version, confirmedAt, data }
 ```
 
-Plugin làm **Phần 1** của quy trình job hunting: biến CV thành dữ liệu sạch, thống nhất và lưu lại để
-các bước sau đọc. Không tìm việc, không chấm điểm, không viết thư, không nộp hồ sơ; không server, không
-UI, không phụ thuộc gói ngoài nào.
+Mọi đường dẫn đều đi qua `store.abs()` nên không thể ghi ra ngoài `careerpilot/`. Mọi lần ghi là atomic: ghi file tạm cạnh đích rồi `rename` đè lên.
 
-## Ba tool
+## Cấu hình
 
-| Tool | Việc | Tham số |
-|---|---|---|
-| `parse_cv` | Đọc CV → Master CV JSON đúng 8 khoá | `cvPath` **hoặc** `cvText` |
-| `save_profile` | Lưu Master CV xuống `data/profiles/` | `masterCv` (bắt buộc), `id`, `label`, `sourceFile`, `overwrite` |
-| `get_profile` | Đọc lại Master CV đã lưu | `id` (bỏ trống = mới nhất) |
+`cordis.patch.yml` chèn row `careerpilot-profile` với:
 
-Câu người dùng thật sự gõ trong phiên DSH:
+| Khoá | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `workspaceRoot` | `null` | `null` = thư mục làm việc của phiên chat (`exec.agent.session.header.cwd`), fallback `process.cwd()`. |
+| `maxFileMb` | `10` | File lớn hơn bị từ chối với `error: "too large"`. |
+| `maxReturnChars` | `60000` | `text` trả về bị cắt, thêm `…[truncated]`; `chars` vẫn là độ dài thật. |
 
-```text
-CV của tôi ở ./Quoc-TopCV.vn.pdf, đọc giúp tôi rồi lưu lại thành profile.
+Đặt `workspaceRoot` tuyệt đối khi muốn mọi phiên dùng chung một thư mục dữ liệu.
+
+## Cách test
+
+**1. Unit test** (không cần mạng, mỗi test dùng một thư mục tạm riêng):
+
+```powershell
+npm install
+node --test test
 ```
 
-Agent sẽ gọi `parse_cv` với `cvPath` đó, đọc `masterCv` + `warnings[]`, rồi gọi `save_profile`.
-Tệp PDF/DOCX được đọc **ngay trong máy**, không upload đi đâu.
+18 test: đăng ký đủ 10 tool + 2 skill, contract `render()` trả mảng content block, ingest TXT/MD, file lạc/thiếu/quá lớn, trùng tên → `name-2.txt`, `facts_add` (user → confirmed / file → pending), `facts_list`, `facts_update`, `facts_delete`, `facts_merge` (trỏ lại duplicate + `factIds` trong profile), `profile_save` chặn fact id lạ (`UNKNOWN_FACT`) và không ghi file, chuỗi save → confirm → save ra version 2, `profile_confirm` khi chưa có profile (`NOT_FOUND`), `profile_status`, `INVALID_ARGS`, tham số lồng nhau dạng JSON string, và guard chống ghi ra ngoài `careerpilot/`.
 
-## Master CV JSON
+PDF/DOCX không nằm trong suite vì cần fixture nhị phân; đã thử tay với một CV PDF thật (3 trang → 4107 ký tự) và một DOCX có text (83 ký tự), cả hai `error: null`.
 
-```json
-{
-  "name": "…",
-  "contact": { "email": "…", "phone": "…", "location": "…", "links": ["…"] },
-  "summary": "…",
-  "skills": ["…"],
-  "experience": [{ "name": "Công ty", "title": "Vị trí", "period": "2022 - 2025",
-                   "bullets": [{ "text": "…", "sourceLine": 27 }] }],
-  "education": [{ "school": "…", "degree": "…", "period": "2017 - 2021", "details": ["…"] }],
-  "projects": [{ "name": "…", "period": "…", "bullets": [{ "text": "…", "sourceLine": 69 }] }]
-}
-```
+**2. Test trong DSH** (theo §9.4): thêm bundle vào profile `careerpilot`, mở chat, rồi:
 
-Đúng tám khoá, không thêm không bớt. `sourceLine` là số dòng trong CV gốc, để mọi câu đều truy
-nguyên được về đúng chỗ nó nằm.
+- Gọi từng tool bằng lời: "gọi `profile_status`", "gọi `facts_list`".
+- Chạy `cp-fact-extractor` trên ít nhất 2 tài liệu thật, `cp-profile-builder` một lần, kiểm tra không có fact bịa.
+- Luồng đầy đủ của màn S1: ingest 2 CV + 1 tài liệu dự án → gộp 1 cặp trùng → Build → Confirm.
 
-## Bất biến trung thực
+## Ghi chú kỹ thuật (khác biệt so với §11.0)
 
-1. **Không sinh chữ mới.** Mọi dòng trong Master CV là chữ có trong CV gốc; plugin chỉ gán vào mục.
-2. **Không nuốt im lặng.** Mục chưa có trong schema (SỞ THÍCH, NGƯỜI GIỚI THIỆU, …) hoặc đoạn không
-   đọc được đều nêu trong `warnings[]`.
-3. **Không đoán.** PDF là ảnh scan (không có lớp chữ) thì báo lỗi rõ ràng — bản này **chưa có OCR**.
-
-## Đọc CV kiểu gì
-
-- **PDF**: tự giải nén luồng nội dung, đọc `/ToUnicode` của **từng font** (nên tiếng Việt có dấu vẫn
-  đúng), dựng lại dòng và khoảng trắng từ toạ độ glyph. Chỉ dùng `node:zlib`, **không thư viện ngoài**.
-- **DOCX**: đọc mục lục ZIP + `word/document.xml`, nhận `w:pStyle` (tiêu đề) và `w:numPr` (bullet).
-- **MD/TXT**: đọc UTF-8; tiêu đề mục nhận cả bản có dấu và không dấu (`KINH NGHIEM LAM VIEC`).
-
-## Cài vào DSH
-
-1. **Plugins → Add plugin** → dán URL repo GitHub này, hoặc trỏ tới thư mục đã clone.
-2. Bật bundle `@local/careerpilot` trong profile, rồi **mở phiên mới** — ba tool mới xuất hiện.
-3. Kiểm tra nhanh: `node --check index.js`.
-
-Bundle khai trong [package.json](package.json) (`dsh.bundle.patch` → [cordis.patch.yml](cordis.patch.yml)),
-entry [index.js](index.js) export `name`, `inject: ['tools']`, `apply(ctx)`. Tiêu đề/mô tả hiển thị lấy từ
-[locale/vi.json](locale/vi.json) và [locale/en.json](locale/en.json); icon ở [icon.svg](icon.svg).
-Không cần mạng lúc chạy, không cần API key, không cần service nào khác.
-
-Chỉ ghi trong `data/profiles/` của workspace hiện tại (đã có trong `.gitignore`). Mọi đường dẫn đi qua
-`assertInside`, mọi `id` đi qua bộ lọc ký tự — `id: "../../etc/passwd"` không thể thoát ra ngoài.
-Chi tiết quyền: [docs/permissions.md](docs/permissions.md).
-
-## Test
-
-```bash
-node tests/cv-part1.test.mjs
-```
-
-[tests/cv-part1.test.mjs](tests/cv-part1.test.mjs) — **18/18 đạt**: fixture PDF và DOCX sinh tại chỗ
-(không kèm CV thật của ai), schema 8 khoá, `parse_cv` trên PDF/DOCX/MD/`cvText`, bất biến giữ nguyên
-văn, roundtrip `save_profile`/`get_profile`, chống path traversal, các ca từ chối.
-
-Bằng chứng chạy thật trên một CV PDF 3 trang (TopCV): [docs/evidence.md](docs/evidence.md).
-
-## Cấu trúc repo
-
-| Đường dẫn | Nội dung |
-|---|---|
-| [package.json](package.json) | Manifest bundle: `dsh.bundle.patch`, exports, `files` |
-| [cordis.patch.yml](cordis.patch.yml) | Chèn dòng plugin `careerpilot` |
-| [index.js](index.js) | Entry: `name`, `inject: ['tools']`, `apply(ctx)` |
-| [src/](src/) | Chín tệp mã (bảng dưới) |
-| [tests/](tests/) | `cv-part1.test.mjs` |
-| [locale/](locale/) | Tiêu đề + mô tả hiển thị trong Plugin Manager (en, vi) |
-| [icon.svg](icon.svg) | Icon 36×36 |
-| [docs/CONTRACT.md](docs/CONTRACT.md) | Hợp đồng Phần 1: tool, schema, nơi lưu, xử lý lỗi |
-| [docs/evidence.md](docs/evidence.md) | Bằng chứng chạy thật |
-| [docs/permissions.md](docs/permissions.md) | Đọc/ghi gì, không làm gì |
-| [.gitignore](.gitignore) | Chặn `data/profiles/` (CV cá nhân), `data/tmp/`, `.env` |
-
-| Tệp trong `src/` | Vai trò |
-|---|---|
-| `tools-cv.js` | Ba tool + schema Master CV + bộ đọc nguồn (chọn định dạng, giới hạn 8 MiB) |
-| `master-cv.js` | Văn bản CV → Master CV JSON, gom `warnings` cho mục không ánh xạ |
-| `cv-parse.js` | Nhận diện mục (MỤC TIÊU, KINH NGHIỆM, …), tách bullet, tách mốc thời gian |
-| `pdf-structure.js` | Đọc cấu trúc PDF: giải nén luồng, mục lục object, `/ToUnicode`, `/W` |
-| `pdf-text.js` | Ghép chữ từ toán tử vẽ chữ, dựng lại dòng và khoảng trắng |
-| `docx-text.js` | Đọc ZIP + `word/document.xml` → văn bản có tiêu đề và bullet |
-| `profile-store.js` | `data/profiles/<id>.json` + `index.json`, chặn đường dẫn thoát thư mục |
-| `text.js` | Tiện ích chuỗi thuần (bỏ HTML, tách dòng, slug, tidy) |
-| `files.js` | `safeFileName`, `assertInside` |
-
-## Chưa làm
-
-- OCR cho CV dạng ảnh scan; đọc `.doc` cũ; PDF có mật khẩu.
-- Các phần 2–7 của Job Hunter (khớp việc, chấm điểm, điều chỉnh CV, viết thư, nộp hồ sơ).
-
-## Giấy phép
-
-[package.json](package.json) khai `MIT`; repo chưa có tệp `LICENSE`.
+- `@deepseek-ai/dsh-tools` và `@deepseek-ai/dsh-error` **không resolve được** từ một bundle đã cài trong profile của DSH 0.2.2-rc.5 (package nằm trong `app.asar`; bản trên npm registry chỉ có `0.0.1-rc.1`). Vì vậy tool được khai báo bằng object thuần mà `ctx.tools.register` nhận — đúng cách mọi plugin đang chạy trong profile này làm — và `lib/errors.js` thử `import('@deepseek-ai/dsh-error')` trước, fallback về class cùng contract (`message` + `code`).
+- `parameters` là JSON Schema (contract thật của bản đang cài), không phải shape `{ type, required }` trong tài liệu. Tham số lồng nhau phức tạp (`facts`, `data`, `patch`) vẫn được zod validate lại trong `execute`, và chấp nhận cả dạng JSON string để phòng runtime từ chối schema lồng.
+- `defineTool` của runtime chỉ bọc lại một registry-ready definition, nên bỏ qua nó không đổi hành vi.
