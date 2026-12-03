@@ -1,5 +1,9 @@
 # API contract — CareerPilot (apps/api ← apps/web)
 
+> **Tài liệu di sản của phạm vi cũ (Phần 5).** Repo hiện chỉ làm **Phần 1**: `parse_cv`, `save_profile`,
+> `get_profile` — xem [CONTRACT.md](CONTRACT.md). `apps/api` và `apps/web` không thuộc Phần 1 và sẽ được
+> gỡ; tệp này giữ lại để tham khảo, không phải đặc tả đang có hiệu lực.
+
 Base URL: `http://localhost:4000/api`. JSON in/out. Không xác thực ở MVP (chạy local).
 Mọi lỗi trả `{ "error": { "code": string, "message": string, "details"?: unknown } }`.
 

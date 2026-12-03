@@ -17,6 +17,7 @@ build/
 
 # Runtime data — personal documents never enter git
 data/runtime/
+data/profiles/
 careerpilot-out/
 *.db
 *.db-journal
@@ -41,3 +42,6 @@ Thumbs.db
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Ghi chú/hướng dẫn chỉ để đọc ở máy — không phải sản phẩm của repo
+docs/GITHUB.md

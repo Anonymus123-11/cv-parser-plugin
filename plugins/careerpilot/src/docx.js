@@ -137,6 +137,8 @@ function runsFor(text, base = {}) {
 function paragraph(text, options = {}) {
   const { heading = 0, bullet = false, spaceAfter = 120 } = options
   const pPr = []
+  // Ghi cả `w:pStyle` như Word thật, để bộ đọc DOCX nhận lại đúng cấp tiêu đề.
+  if (heading > 0) pPr.push(`<w:pStyle w:val="Heading${heading}"/>`)
   if (heading === 1) pPr.push('<w:spacing w:after="240"/>')
   else pPr.push(`<w:spacing w:after="${spaceAfter}"/>`)
   if (bullet) pPr.push('<w:ind w:left="360" w:hanging="200"/>')

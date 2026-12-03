@@ -1,5 +1,10 @@
 # Kiến trúc — CareerPilot
 
+> **Tài liệu di sản của phạm vi cũ (Phần 5).** Kiến trúc đang có hiệu lực của repo là **Phần 1**:
+> CV → `parse_cv` → Master CV JSON → `save_profile` → `data/profiles/`. Xem [CONTRACT.md](CONTRACT.md)
+> và [JOB-HUNTER-TOOLS.md](JOB-HUNTER-TOOLS.md). Phần mô tả một-lõi-ba-bề-mặt dưới đây chỉ còn đúng với
+> các module Phần 5 chưa gỡ.
+
 Tài liệu ngắn. Hợp đồng chi tiết ở [CONTRACT.md](CONTRACT.md) và [API.md](API.md).
 
 ## Luồng dữ liệu

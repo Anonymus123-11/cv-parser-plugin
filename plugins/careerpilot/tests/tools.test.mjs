@@ -12,6 +12,8 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { apply } from '../index.js'
+import { CV_TOOL_NAMES } from '../src/tools-cv.js'
+// Các tool của Phần 5 vẫn còn trên đĩa để dọn dần; chỉ ba tool Phần 1 đang được đăng ký.
 import { definitions, TOOL_NAMES, tailorCvTool, writeApplicationLetterTool, prepareApplicationTool } from '../src/tools.js'
 
 // Tắt chuyển PDF trong test: mỗi lần gọi Word/LibreOffice mất hàng chục giây và không cần
@@ -29,11 +31,11 @@ const jdText = await readFile(jdPath, 'utf8')
 /** Signal không bao giờ huỷ, giống exec của harness. */
 const liveExec = { signal: new AbortController().signal }
 
-test('đăng ký: apply() gắn đúng ba tool', () => {
+test('đăng ký: apply() gắn đúng các tool đã khai trong CV_TOOL_NAMES', () => {
   /** @type {{ name: string }[]} */
   const registered = []
   apply({ tools: { register: (definition) => registered.push(definition) } })
-  assert.deepEqual(registered.map((definition) => definition.name).sort(), [...TOOL_NAMES].sort())
+  assert.deepEqual(registered.map((definition) => definition.name).sort(), [...CV_TOOL_NAMES].sort())
 })
 
 test('đăng ký: mỗi tool có contract đầy đủ', () => {

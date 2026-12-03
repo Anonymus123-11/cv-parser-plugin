@@ -1,8 +1,9 @@
 {
   "name": "@local/careerpilot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "description": "DSH plugin — Phần 1 Job Hunter: đọc CV (.pdf/.docx/.md/.txt) thành Master CV JSON, lưu và đọc lại profile",
   "exports": {
     ".": "./index.js",
     "./core": "./src/index.js",
